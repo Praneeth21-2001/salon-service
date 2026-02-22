@@ -1,0 +1,94 @@
+server:
+  port: 5000
+
+spring:
+  application:
+    name: API-GATEWAY
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+
+          default-filters:
+            - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+
+          routes:
+            # USER SERVICE (AUTH + USERS)
+            - id: USER-SERVICE
+              uri: lb://USER-SERVICE
+              predicates:
+                - Path=/auth/**, /api/users/**
+              filters:
+                - PreserveHostHeader
+
+            # BOOKING SERVICE
+            - id: BOOKING-SERVICE
+              uri: lb://BOOKING-SERVICE
+              predicates:
+                - Path=/api/bookings/**
+              filters:
+                - PreserveHostHeader
+
+            # CATEGORY SERVICE
+            - id: CATEGORY-SERVICE
+              uri: lb://CATEGORY-SERVICE
+              predicates:
+                - Path=/api/categories/**
+              filters:
+                - PreserveHostHeader
+
+            # PAYMENT SERVICE
+            - id: PAYMENT-SERVICE
+              uri: lb://PAYMENT-SERVICE
+              predicates:
+                - Path=/api/payments/**
+              filters:
+                - PreserveHostHeader
+
+            # SALON SERVICE
+            - id: SALON-SERVICE
+              uri: lb://SALON-SERVICE
+              predicates:
+                - Path=/api/salons/**
+              filters:
+                - PreserveHostHeader
+
+            # SERVICE OFFERING
+            - id: SERVICE-OFFERING
+              uri: lb://SERVICE-OFFERING
+              predicates:
+                - Path=/api/service-offering/**
+              filters:
+                - PreserveHostHeader
+
+            # NOTIFICATION SERVICE (WebSocket + REST)
+            - id: NOTIFICATIONS
+              uri: lb://NOTIFICATIONS
+              predicates:
+                - Path=/api/notifications/**
+              filters:
+                - PreserveHostHeader
+
+            # REVIEW SERVICE
+            - id: REVIEW
+              uri: lb://REVIEW
+              predicates:
+                - Path=/api/reviews/**
+              filters:
+                - PreserveHostHeader
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:8080/realms/master/protocol/openid-connect/certs
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://localhost:8070/eureka/
+  instance:
+    prefer-ip-address: true
